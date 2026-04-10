@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>青律游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background-color: black;
+        }
+        
+        /* 通用全屏容器 */
+        .fullscreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* 黑屏 */
+        .black-screen {
+            background-color: black;
+        }
+        
+        /* 视频容器 */
+        .video-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: black;
+        }
+        
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* Logo视频 */
+        #logoVideo {
+            width: 30vw;
+            max-width: 200px;
+            height: auto;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            object-fit: contain;
+        }
+        
+        /* 跳过按钮 */
+        .skip-btn {
+            position: absolute;
+            top: 5vw;
+            right: 5vw;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            border: none;
+            padding: 2vw 4vw;
+            font-size: 4vw;
+            font-family: 'SimSun', serif;
+            cursor: pointer;
+            border-radius: 1vw;
+            z-index: 10;
+            min-width: 44px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* 申明文字 */
+        .declaration {
+            position: relative;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            font-family: 'KaiTi', serif;
+            font-size: 4vw;
+            padding: 6vw;
+            border-radius: 2vw;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 1s ease;
+            max-width: 90%;
+        }
+        
+        /* 主界面 */
+        #main-menu {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: none;
+        }
+        
+        #bg-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+        
+        /* 按钮容器 */
+        .btn-container {
+            position: absolute;
+            top: 5vw;
+            right: 5vw;
+            display: flex;
+            gap: 3vw;
+        }
+        
+        /* 头像框 */
+        .avatar-frame {
+            position: absolute;
+            top: 5vw;
+            left: 5vw;
+            width: 16vw;
+            max-width: 80px;
+            height: 16vw;
+            max-height: 80px;
+        }
+        
+        .avatar-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        /* 名字背景板 */
+        .name-background {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10vw;
+            max-width: 50px;
+            height: auto;
+            text-align: center;
+        }
+        
+        .name-background img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+        
+        /* 玩家名字 */
+        .player-name {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            font-size: 2.5vw;
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* 按钮样式 */
+        .menu-btn {
+            width: 12vw;
+            min-width: 44px;
+            height: 12vw;
+            min-height: 44px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .menu-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        /* 开始游戏按钮 */
+        .start-btn {
+            position: absolute;
+            bottom: 20vw;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .start-btn img {
+            width: 40vw;
+            max-width: 200px;
+            height: auto;
+        }
+        
+        /* 名字输入弹窗 */
+        #name-input-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #name-input-container {
+            position: relative;
+            width: 80vw;
+            max-width: 400px;
+            height: auto;
+        }
+        
+        #name-input-container img {
+            width: 100%;
+            height: auto;
+        }
+        
+        #name-input-container div {
+            position: absolute;
+            top: 10vw;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: #333;
+            font-size: 4vw;
+            font-weight: bold;
+        }
+        
+        #name-input {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50%;
+            padding: 2vw;
+            background-color: rgba(255, 255, 255, 0.3);
+            border: 1px solid #ccc;
+            border-radius: 1vw;
+            text-align: center;
+            font-size: 4vw;
+            maxlength: 2;
+        }
+        
+        #confirm-btn {
+            position: absolute;
+            top: calc(50% + 6vw);
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 2vw 5vw;
+            background-color: rgba(255, 255, 255, 0.7);
+            color: #333;
+            border: none;
+            border-radius: 1vw;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 44px;
+            min-height: 44px;
+            font-size: 3.5vw;
+        }
+        
+        /* 声音检测界面 */
+        #sound-check {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: black;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+        
+        #sound-check-text {
+            color: #f5f5dc;
+            font-family: 'KaiTi', serif;
+            font-size: 5vw;
+            text-align: center;
+            margin-bottom: 8vw;
+            opacity: 0;
+            transition: opacity 1s ease;
+            padding: 0 5vw;
+        }
+        
+        #sound-test-btn {
+            padding: 3vw 8vw;
+            font-size: 4vw;
+            font-family: 'KaiTi', serif;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: #f5f5dc;
+            border: 2px solid #8b0000;
+            border-radius: 1vw;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transition: all 0.3s ease;
+            min-width: 44px;
+            min-height: 44px;
+        }
+        
+        #sound-test-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        #sound-status {
+            text-align: center;
+            min-height: 30px;
+            font-size: 3.5vw;
+            color: #f5f5dc;
+            margin-top: 5vw;
+            padding: 0 5vw;
+        }
+    </style>
+</head>
+<body>
+    <!-- 声音检测界面 -->
+    <div id="sound-check">
+        <div id="sound-check-text">🎵 为确保完整的游戏体验，请检查声音</div>
+        <button id="sound-test-btn">🔔 试音</button>
+        <div id="sound-status"></div>
+    </div>
+    
+    <!-- 黑屏 -->
+    <div id="black-screen" class="fullscreen black-screen"></div>
+    
+    <!-- Logo视频 -->
+    <div id="logo-video-container" class="video-container" style="display: none;">
+        <video id="logoVideo" muted>
+            <source src="videos/QL_logo.mp4" type="video/mp4">
+        </video>
+    </div>
+    
+    <!-- 申明文字 -->
+    <div id="declaration" class="fullscreen">
+        <div class="declaration">
+            【试玩说明】<br>
+            本游戏为大学生创新创业训练计划项目成果，目前处于内部测试阶段。<br>
+            背景音乐、立绘、背景图等，仅用于本项目非商业性学术研究。<br>
+            请勿录屏、截图或对外传播，感谢配合。
+        </div>
+    </div>
+    
+    <!-- CG视频 -->
+    <div id="cg-video-container" class="video-container" style="display: none;">
+        <button id="skip-cg" class="skip-btn">跳过</button>
+        <video id="cg-video" muted>
+            <source src="videos/start_CG.mp4" type="video/mp4">
+        </video>
+    </div>
+    
+    <!-- 名字输入弹窗 -->
+    <div id="name-input-modal">
+        <div id="name-input-container">
+            <img src="shared/images/ui/shurukuang.png" alt="输入框背景">
+            <div>输入名字</div>
+            <input type="text" id="name-input" maxlength="2" placeholder="请输入名字">
+            <button id="confirm-btn">确定</button>
+        </div>
+    </div>
+    
+    <!-- 主界面 -->
+    <div id="main-menu">
+        <video id="bg-video" autoplay muted loop>
+            <source src="shared/images/common_bgs/zhujiemian.mp4" type="video/mp4">
+        </video>
+        
+        <!-- 头像框 -->
+        <div class="avatar-frame">
+            <img src="shared/images/ui/touxiang_AN.png" alt="头像框">
+            <div class="name-background">
+                <img src="shared/images/ui/xingming_AN.png" alt="名字背景">
+                <div id="player-name" class="player-name"></div>
+            </div>
+        </div>
+        
+        <!-- 按钮容器 -->
+        <div class="btn-container">
+            <div class="menu-btn" id="file-btn">
+                <img src="shared/images/ui/anjian_AN.png" alt="档案">
+            </div>
+            <div class="menu-btn" id="settings-btn">
+                <img src="shared/images/ui/shezhi_AN.png" alt="设置">
+            </div>
+        </div>
+        
+        <!-- 开始游戏按钮 -->
+        <div class="start-btn" id="start-game-btn">
+            <img src="shared/images/ui/kaishi_AN.png" alt="开始游戏">
+        </div>
+    </div>
+    
+    <!-- 音频元素 -->
+    <audio id="test-audio" src="shared/audio/fengling.mp3" preload="auto"></audio>
+    <audio id="guzheng-audio" src="shared/audio/guzheng.MP3" preload="auto"></audio>
+    <audio id="jiemianying-audio" src="shared/audio/jiemianying.MP3" preload="auto"></audio>
+    <audio id="qiangu-audio" src="shared/audio/qiangu_song.MP3" preload="auto"></audio>
+    <audio id="button-audio" src="shared/audio/an_niu.mp3" preload="auto"></audio>
+    
+    <script>
+        // 播放按钮音效
+        function playButtonSound() {
+            const buttonAudio = document.getElementById('button-audio');
+            if (buttonAudio) {
+                // 重置音频到开始位置
+                buttonAudio.currentTime = 0;
+                // 播放音效，静默失败
+                buttonAudio.play().catch(() => {});
+            }
+        }
+        
+        // 为所有可点击元素添加音效
+        function addButtonSoundEffects() {
+            // 主界面按钮
+            const menuButtons = document.querySelectorAll('.menu-btn, .start-btn');
+            menuButtons.forEach(button => {
+                button.addEventListener('click', playButtonSound);
+            });
+            
+            // 试音按钮
+            const soundTestBtn = document.getElementById('sound-test-btn');
+            if (soundTestBtn) {
+                soundTestBtn.addEventListener('click', playButtonSound);
+            }
+            
+            // 跳过按钮
+            const skipBtn = document.getElementById('skip-cg');
+            if (skipBtn) {
+                skipBtn.addEventListener('click', playButtonSound);
+            }
+            
+            // 确认按钮
+            const confirmBtn = document.getElementById('confirm-btn');
+            if (confirmBtn) {
+                confirmBtn.addEventListener('click', playButtonSound);
+            }
+        }
+        
+        // 显示玩家名字（如果有）
+        function displayPlayerName() {
+            const playerName = localStorage.getItem('playerName');
+            if (playerName) {
+                document.getElementById('player-name').textContent = playerName;
+            }
+        }
+        
+        // 声音检测流程
+        function startSoundCheck() {
+            console.log('开始声音检测');
+            
+            // 渐显文字
+            setTimeout(() => {
+                document.getElementById('sound-check-text').style.opacity = '1';
+                
+                // 1秒后显示按钮
+                setTimeout(() => {
+                    const soundTestBtn = document.getElementById('sound-test-btn');
+                    soundTestBtn.style.opacity = '1';
+                    
+                    // 按钮点击事件
+                    soundTestBtn.addEventListener('click', function() {
+                        console.log('点击试音按钮');
+                        
+                        // 禁用按钮
+                        this.disabled = true;
+                        document.getElementById('sound-status').textContent = '正在激活声音...';
+                        
+                        // 5秒超时保护
+                        const timeoutId = setTimeout(() => {
+                            console.log('5秒超时保护触发');
+                            endSoundCheck();
+                        }, 5000);
+                        
+                        // 创建并恢复AudioContext
+                        try {
+                            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                            audioContext.resume().then(() => {
+                                console.log('AudioContext已激活');
+                                
+                                // 播放音频
+                                const audio = document.getElementById('test-audio');
+                                
+                                audio.oncanplaythrough = function() {
+                                    console.log('音频加载成功，开始播放');
+                                    audio.play();
+                                };
+                                
+                                audio.onended = function() {
+                                    console.log('音频播放结束');
+                                    clearTimeout(timeoutId);
+                                    endSoundCheck();
+                                };
+                                
+                                audio.onerror = function() {
+                                    console.log('音频播放失败');
+                                    clearTimeout(timeoutId);
+                                    endSoundCheck();
+                                };
+                                
+                                // 尝试播放
+                                audio.play().catch(error => {
+                                    console.log('播放失败:', error);
+                                    clearTimeout(timeoutId);
+                                    endSoundCheck();
+                                });
+                            }).catch(error => {
+                                console.log('AudioContext激活失败:', error);
+                                clearTimeout(timeoutId);
+                                endSoundCheck();
+                            });
+                        } catch (error) {
+                            console.log('创建AudioContext失败:', error);
+                            clearTimeout(timeoutId);
+                            endSoundCheck();
+                        }
+                    });
+                }, 1000);
+            }, 500);
+        }
+        
+        // 结束声音检测
+        function endSoundCheck() {
+            console.log('结束声音检测');
+            document.getElementById('sound-status').textContent = '声音检测完成，即将进入游戏';
+            
+            // 声音检测界面保持2秒
+            setTimeout(() => {
+                // 1秒时间变淡
+                document.getElementById('sound-check').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('sound-check').style.display = 'none';
+                    // 2秒黑屏
+                    document.getElementById('black-screen').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('black-screen').style.display = 'none';
+                        // 开始游戏流程
+                        startGameLaunch();
+                    }, 2000);
+                }, 1000);
+            }, 2000);
+        }
+        
+        // 启动游戏流程
+        function startGameLaunch() {
+            // 1. 黑屏2秒
+            setTimeout(() => {
+                // 2. 播放Logo视频
+                document.getElementById('black-screen').style.display = 'none';
+                const logoVideoContainer = document.getElementById('logo-video-container');
+                logoVideoContainer.style.display = 'block';
+                const logoVideo = document.getElementById('logoVideo');
+                
+                // 播放古筝音频
+                const guzhengAudio = document.getElementById('guzheng-audio');
+                guzhengAudio.currentTime = 0;
+                guzhengAudio.play();
+                
+                // 重置视频到开始位置并播放
+                logoVideo.currentTime = 0;
+                logoVideo.play();
+                
+                logoVideo.onended = function() {
+                    // 3. 黑屏2秒
+                    logoVideoContainer.style.display = 'none';
+                    document.getElementById('black-screen').style.display = 'block';
+                    
+                    setTimeout(() => {
+                        // 4. 显示申明文字
+                        document.getElementById('black-screen').style.display = 'none';
+                        const declaration = document.querySelector('.declaration');
+                        declaration.style.opacity = '1';
+                        
+                        // 停留8秒后逐渐消失
+                        setTimeout(() => {
+                            declaration.style.opacity = '0';
+                            
+                            setTimeout(() => {
+                                // 5. 黑屏4秒
+                                document.getElementById('black-screen').style.display = 'block';
+                                
+                                // 第2秒时播放qiangu_song.MP3
+                                setTimeout(() => {
+                                    const qianguAudio = document.getElementById('qiangu-audio');
+                                    qianguAudio.currentTime = 0;
+                                    qianguAudio.play();
+                                }, 2000);
+                                
+                                // 4秒后播放CG视频
+                                setTimeout(() => {
+                                    // 6. 播放CG视频
+                                    document.getElementById('black-screen').style.display = 'none';
+                                    const cgVideoContainer = document.getElementById('cg-video-container');
+                                    cgVideoContainer.style.display = 'block';
+                                    const cgVideo = document.getElementById('cg-video');
+                                    
+                                    // 启用声音
+                                    cgVideo.muted = false;
+                                    
+                                    // 重置视频到开始位置
+                                    cgVideo.currentTime = 0;
+                                    cgVideo.play();
+                                    
+                                    // 跳过按钮点击事件
+                                    document.getElementById('skip-cg').onclick = function() {
+                                        cgVideo.pause();
+                                        // 停止qiangu_song.MP3音频
+                                        const qianguAudio = document.getElementById('qiangu-audio');
+                                        qianguAudio.pause();
+                                        cgVideoContainer.style.display = 'none';
+                                        proceedToMainMenu();
+                                    };
+                                    
+                                    cgVideo.onended = function() {
+                                        // 停止qiangu_song.MP3音频
+                                        const qianguAudio = document.getElementById('qiangu-audio');
+                                        qianguAudio.pause();
+                                        cgVideoContainer.style.display = 'none';
+                                        proceedToMainMenu();
+                                    };
+                                }, 4000);
+                            }, 1000);
+                        }, 8000);
+                    }, 2000);
+                };
+            }, 2000);
+        }
+        
+        // 进入主界面
+        function proceedToMainMenu() {
+            // 黑屏2秒
+            document.getElementById('black-screen').style.display = 'block';
+            
+            setTimeout(() => {
+                document.getElementById('black-screen').style.display = 'none';
+                // 重置输入框为空
+                document.getElementById('name-input').value = '';
+                // 重置按钮状态为禁用
+                document.getElementById('confirm-btn').disabled = true;
+                document.getElementById('confirm-btn').style.opacity = '0.5';
+                document.getElementById('confirm-btn').style.cursor = 'not-allowed';
+                // 显示弹窗
+                document.getElementById('name-input-modal').style.display = 'flex';
+            }, 2000);
+        }
+        
+        // 播放界面音乐
+        function playMainMenuMusic() {
+            const jiemianyingAudio = document.getElementById('jiemianying-audio');
+            jiemianyingAudio.currentTime = 0;
+            jiemianyingAudio.play();
+            
+            jiemianyingAudio.onended = function() {
+                // 3秒后再次播放
+                setTimeout(() => {
+                    playMainMenuMusic();
+                }, 3000);
+            };
+        }
+        
+        // 关闭名字输入弹窗
+        function closeNameInputModal() {
+            document.getElementById('name-input-modal').style.display = 'none';
+            document.getElementById('main-menu').style.display = 'block';
+            
+            // 显示玩家名字
+            const playerName = localStorage.getItem('playerName');
+            if (playerName) {
+                document.getElementById('player-name').textContent = playerName;
+            }
+            
+            // 播放界面音乐
+            playMainMenuMusic();
+        }
+        
+        // 按钮点击事件
+        document.getElementById('start-game-btn').onclick = function() {
+            alert('进入游戏（后续开发）');
+        };
+        
+        document.getElementById('file-btn').onclick = function() {
+            alert('查看档案（后续开发）');
+        };
+        
+        document.getElementById('settings-btn').onclick = function() {
+            alert('设置功能（后续开发）');
+        };
+        
+        // 名字输入弹窗按钮事件
+        const nameInput = document.getElementById('name-input');
+        const confirmBtn = document.getElementById('confirm-btn');
+        
+        // 初始化按钮状态
+        confirmBtn.disabled = true;
+        confirmBtn.style.opacity = '0.5';
+        confirmBtn.style.cursor = 'not-allowed';
+        
+        // 监听输入框变化
+        nameInput.addEventListener('input', function() {
+            if (this.value.trim() !== '') {
+                confirmBtn.disabled = false;
+                confirmBtn.style.opacity = '1';
+                confirmBtn.style.cursor = 'pointer';
+            } else {
+                confirmBtn.disabled = true;
+                confirmBtn.style.opacity = '0.5';
+                confirmBtn.style.cursor = 'not-allowed';
+            }
+        });
+        
+        // 确定按钮点击事件
+        confirmBtn.onclick = function() {
+            if (!this.disabled) {
+                const name = nameInput.value.trim();
+                if (name !== '') {
+                    localStorage.setItem('playerName', name);
+                    closeNameInputModal();
+                }
+            }
+        };
+        
+        // 启动流程
+        window.onload = function() {
+            displayPlayerName();
+            addButtonSoundEffects();
+            startSoundCheck();
+        };
+    </script>
+</body>
+</html>
